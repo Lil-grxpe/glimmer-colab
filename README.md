@@ -13,14 +13,14 @@
 ```sh
 export PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring
 colab new -s glimmer --gpu T4
-colab exec -s glimmer --timeout 900 -f ~/Projets/glimmer-colab/bootstrap_remote.py
-~/Projets/glimmer-colab/tunnel.sh start
+colab exec -s glimmer --timeout 900 -f ~/Projets/gemma-colab/bootstrap_remote.py
+~/Projets/gemma-colab/tunnel.sh start
 ```
 
 ## Quotidien
 
 ```sh
-~/Projets/glimmer-colab/tunnel.sh status   # tunnel local actif ?
+~/Projets/gemma-colab/tunnel.sh status   # tunnel local actif ?
 colab status -s glimmer                     # VM Colab
 opencode run --model colab-gemma/gemma-4-26b "Bonjour"
 ```
@@ -30,7 +30,7 @@ Dans le TUI OpenCode : `/models` → `colab-gemma/gemma-4-26b`.
 ## Arrêt
 
 ```sh
-~/Projets/glimmer-colab/tunnel.sh stop
+~/Projets/gemma-colab/tunnel.sh stop
 colab stop -s glimmer
 ```
 
