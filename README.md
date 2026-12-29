@@ -3,7 +3,7 @@
 - Modèle : `AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF` → `IQ3_S` (12,52 Go)
 - Runtime : session Colab `glimmer` (T4 16 Go), llama.cpp précompilé b13774 (CUDA 12.8)
 - Serveur : `127.0.0.1:9931` **local** grâce au tunnel SSH du CLI Colab → `llama-server` sur la VM
-- Contexte : 65 536 tokens ; alias modèle : `glimmer` ; clé d'API : `colab-glimmer`
+- Contexte : 131 072 tokens ; alias modèle : `glimmer` ; clé d'API : `colab-glimmer`
 - OpenCode : provider `colab-glimmer`, modèle `colab-glimmer/glimmer` (variantes `#low` `#medium` `#high` `#xhigh`, défaut `low`)
 - Performances T4 : ~8 tok/s en génération, ~250 tok/s en prompt (le 1er appel est plus lent)
 

@@ -20,7 +20,7 @@ CUDART_DIR = "/content/prebuilt/cudart-llama-b13774-bin-ubuntu-cuda-12.8-x64"
 RELEASE = "https://github.com/ggml-org/llama.cpp/releases/download/b13774"
 PORT = 9931
 API_KEY = "colab-glimmer"
-CTX = 65536
+CTX = 131072
 
 
 def run(cmd, **kw):
