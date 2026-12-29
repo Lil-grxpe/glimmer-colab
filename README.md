@@ -1,11 +1,12 @@
-# Glimmer sur Colab gratuit (T4) + OpenCode
+# Gemma 4 26B Heretic sur Colab gratuit (T4) + OpenCode
 
-- Modèle : `AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF` → `IQ3_S` (12,52 Go)
+- Modèle : `mradermacher/gemma-4-26B-A4B-it-ultra-uncensored-heretic-i1-GGUF` → `gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ3_S.gguf` (12,22 Go, MoE 26B total / 4B actifs, abliteration Heretic/ARA de `llmfan46/...-ultra-uncensored-heretic`)
 - Runtime : session Colab `glimmer` (T4 16 Go), llama.cpp précompilé b13774 (CUDA 12.8)
 - Serveur : `127.0.0.1:9931` **local** grâce au tunnel SSH du CLI Colab → `llama-server` sur la VM
-- Contexte : 131 072 tokens ; alias modèle : `glimmer` ; clé d'API : `colab-glimmer`
-- OpenCode : provider `colab-glimmer`, modèle `colab-glimmer/glimmer` (variantes `#low` `#medium` `#high` `#xhigh`, défaut `low`)
-- Performances T4 : ~8 tok/s en génération, ~250 tok/s en prompt (le 1er appel est plus lent)
+- Contexte : 65 536 tokens (KV q8_0) ; alias modèle : `gemma-4-26b` ; clé d'API : `colab-gemma`
+- OpenCode : provider `colab-gemma`, modèle `colab-gemma/gemma-4-26b` (variantes `#fast` sans thinking par défaut, `#think` avec thinking)
+- Performances T4 mesurées : ~41 tok/s en génération, ~35–145 tok/s en prompt ; VRAM ~13,0/15,4 Go
+- Déréglage : modèle non censuré (Heretic, refus annoncés 3/100 vs 100/100 pour le stock), répond aux demandes offensives explicites.
 
 ## Démarrage (session Colab fraîche)
 
@@ -21,10 +22,10 @@ colab exec -s glimmer --timeout 900 -f ~/Projets/glimmer-colab/bootstrap_remote.
 ```sh
 ~/Projets/glimmer-colab/tunnel.sh status   # tunnel local actif ?
 colab status -s glimmer                     # VM Colab
-opencode run --model colab-glimmer/glimmer "Bonjour"
+opencode run --model colab-gemma/gemma-4-26b "Bonjour"
 ```
 
-Dans le TUI OpenCode : `/models` → `colab-glimmer/glimmer`.
+Dans le TUI OpenCode : `/models` → `colab-gemma/gemma-4-26b`.
 
 ## Arrêt
 
@@ -36,8 +37,9 @@ colab stop -s glimmer
 ## Notes
 
 - Session Colab gratuite : ~12 h max, peut être coupée/reprenne ; après reset relancer les 3 commandes ci-dessus.
-- `hf download` + démarrage prennent ~3–4 min (dont ~2,5 min de chargement GPU).
-- Le drafter DFlash-2 (`dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf`, 1,57 Go) est optionnel :
-  ajouter `-md /content/glimmer/dflash-...Q4_0.gguf --spec-type draft-dflash2 --spec-draft-n-max 15`
-  (12,6 + 1,6 ≈ 14,2 Go sur 15 Go de VRAM, ça peut passer ou OOM).
+- `hf download` + démarrage prennent ~3–4 min (dont ~1,7 min de chargement GPU).
+- Contexte 65 536 validé à ~13,0/15,4 Go de VRAM ; au-delà, réduire le contexte ou passer en `i1-IQ3_XXS` (11,33 Go).
+- Thinking : désactivé par défaut (`enable_thinking: false`). La variante `#think` l'active mais Gemma 4 est ~10× plus lent dans ce mode.
+- Outils : en mode rapide, le modèle peut répondre en texte au lieu d'appeler l'outil si la consigne est ambiguë ; demander explicitement l'appel d'outil si besoin.
+- Anciens modèles : stock `gemma-4-26B-A4B-it-UD-IQ3_S.gguf` dans `/content/gemma/` et Muse Glimmer 1.5 30B (sauvegarde config `~/.config/opencode/opencode.json.bak-glimmer-t4`, historique git du projet).
 - `glimmer_colab.ipynb` : version notebook (non utilisée par le flux CLI).

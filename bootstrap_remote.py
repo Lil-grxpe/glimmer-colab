@@ -2,6 +2,7 @@
 #   PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring \
 #     colab exec -s glimmer --timeout 900 -f bootstrap_remote.py
 # Idempotent : télécharge ce qui manque, (re)démarre llama-server sur le T4 en CUDA.
+# Modèle : Gemma 4 26B-A4B-it ultra-uncensored-heretic (MoE 4B actifs, GGUF i1-IQ3_S) — T4 15 Go.
 import glob
 import os
 import pathlib
@@ -12,15 +13,17 @@ import sys
 import time
 import urllib.request
 
-MODEL = "/content/glimmer/Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf"
-HF_REPO = "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF"
-HF_FILE = "Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf"
+MODEL = "/content/gemma-heretic/gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ3_S.gguf"
+HF_REPO = "mradermacher/gemma-4-26B-A4B-it-ultra-uncensored-heretic-i1-GGUF"
+HF_FILE = "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ3_S.gguf"
+MODEL_MIN_BYTES = 12_000_000_000
 LLAMA_DIR = "/content/prebuilt/llama-b13774"
 CUDART_DIR = "/content/prebuilt/cudart-llama-b13774-bin-ubuntu-cuda-12.8-x64"
 RELEASE = "https://github.com/ggml-org/llama.cpp/releases/download/b13774"
 PORT = 9931
-API_KEY = "colab-glimmer"
-CTX = 131072
+API_KEY = "colab-gemma"
+ALIAS = "gemma-4-26b"
+CTX = 65536
 
 
 def run(cmd, **kw):
@@ -29,12 +32,12 @@ def run(cmd, **kw):
 
 
 def ensure_model():
-    if os.path.exists(MODEL) and os.path.getsize(MODEL) > 12_000_000_000:
+    if os.path.exists(MODEL) and os.path.getsize(MODEL) >= MODEL_MIN_BYTES:
         print("modèle déjà présent")
         return
     run(["pip", "install", "-q", "-U", "huggingface_hub"])
-    os.makedirs("/content/glimmer", exist_ok=True)
-    run(["hf", "download", HF_REPO, HF_FILE, "--local-dir", "/content/glimmer"])
+    os.makedirs("/content/gemma-heretic", exist_ok=True)
+    run(["hf", "download", HF_REPO, HF_FILE, "--local-dir", "/content/gemma-heretic"])
 
 
 def ensure_llama():
@@ -73,8 +76,10 @@ def start_server(binary):
     p = subprocess.Popen([
         binary,
         "-m", MODEL,
-        "--alias", "glimmer",
-        "--jinja", "-ngl", "99", "-fa", "on", "-np", "1", "-c", str(CTX),
+        "--alias", ALIAS,
+        "--jinja", "-ngl", "99", "-fa", "on", "-np", "1",
+        "-c", str(CTX),
+        "-ctk", "q8_0", "-ctv", "q8_0",
         "--temp", "1.0", "--top-p", "0.95", "--top-k", "64",
         "--host", "127.0.0.1", "--port", str(PORT),
         "--api-key", API_KEY,
@@ -91,7 +96,7 @@ def start_server(binary):
         try:
             with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=3) as r:
                 if r.status == 200:
-                    print(f"prêt après {i * 5}s (ctx={CTX})")
+                    print(f"prêt après {i * 5}s (ctx={CTX}, alias={ALIAS})")
                     return
         except Exception:
             pass
@@ -107,7 +112,7 @@ def main():
     binary = ensure_llama()
     stop_old()
     start_server(binary)
-    print("OK : llama-server écoute sur 127.0.0.1:%d (alias: glimmer)" % PORT)
+    print("OK : llama-server écoute sur 127.0.0.1:%d (alias: %s)" % (PORT, ALIAS))
 
 
 if __name__ == "__main__":
